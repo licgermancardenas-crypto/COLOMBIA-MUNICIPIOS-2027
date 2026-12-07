@@ -266,6 +266,10 @@ function selectPuesto(id) {
   <div>Participación Senado 2026</div><div>${pct(p.part)}</div><div>Votos válidos Senado</div><div>${fmt(p.vv)}</div>
   <div>Ganó Senado</div><div><span class="sw" style="display:inline-block;background:${LIS[p.ls] || '#bbb'}"></span> ${esc(p.ls || 's/d')} · ${fmt(p.lsv)} votos (${p.vv ? pct(p.lsv / p.vv) : 's/d'})</div>
   <div>Ganó Cámara</div><div><span class="sw" style="display:inline-block;background:${LIS[p.lc] || '#bbb'}"></span> ${esc(p.lc || 's/d')} · ${fmt(p.lcv)} votos (${p.vvc ? pct(p.lcv / p.vvc) : 's/d'})</div></div>
+  <h3>Perfil del entorno (sector censal 2018)</h3><div class="kv"><div>Estrato predominante</div><div>${p.est == null ? 's/d' : 'Estrato ' + p.est}</div>
+  <div>% jóvenes 15-29</div><div>${pct(p.jov)}</div><div>% mayores de 60</div><div>${pct(p.may)}</div><div>% con educación superior</div><div>${pct(p.sup)}</div>
+  <div>% viviendas sin acueducto</div><div>${pct(p.acu)}</div><div>% viviendas con internet</div><div>${pct(p.inet)}</div></div>
+  <div class="note">Perfil del sector donde está el puesto: describe el entorno, no necesariamente a quienes votan allí.</div>
   <div class="note">Escrutinio legislativas 8-mar-2026 (Esri Colombia con datos de la Registraduría). Potencial = censo electoral del puesto.</div>`;
   el.scrollIntoView({behavior: 'smooth', block: 'nearest'});
 }
@@ -396,10 +400,15 @@ function panelMun(c) {
   const C = p.c19.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r[0])}<br><span style="color:#6b7280">${esc(r[1])}</span></td><td>${fmt(r[2])}</td><td>${pct(r[3])}</td></tr>`).join('');
   P.innerHTML = `<h2>${esc(p.n)}</h2><div class="sub">${esc(p.d)} · ${esc(p.t)} · DIVIPOLA ${p.c}</div>
   <span class="pill" style="background:${colF(p.fz)}">${esc(labF(p.fz))}</span> <span class="pill" style="background:${(T.sw.colors[p.sw] || '#999')};color:#222">${esc(p.sw)}</span>
+  ${p.lec ? `<div style="background:#FFF8E1;border-left:4px solid #ED7D31;padding:8px 10px;margin:10px 0;font-size:12.5px;line-height:1.4"><b>Lectura política.</b> ${esc(p.lec)}${p.dis != null ? `<br><b>Índice de disputa 2027:</b> ${fmt(p.dis)} / 100` : ''}</div>` : ''}
   <h3>Poder local</h3><div class="kv"><div>Alcalde 2024-2027</div><div><b>${esc(p.al || 's/d')}</b></div><div>Organización</div><div>${esc(p.org || 's/d')}</div>
   ${p.coa ? `<div>Coalición</div><div>${esc(p.coa)}</div>` : ''}<div>Votos 2023</div><div>${fmt(p.v23)} ${p.p23 != null ? '(' + pct(p.p23) + ')' : ''}</div>
   <div>Fuerza / margen 2019</div><div>${esc(labF(p.f19))} · ${p.m19 == null ? 's/d' : fmt(p.m19, 1) + ' pts'}</div><div>Bastión</div><div>${esc(p.ba || 's/d')}${p.fd ? ' · ' + esc(labF(p.fd)) : ''}</div>
   <div>P(la fuerza retiene) · modelo v0.1</div><div>${p.pr == null ? 'no aplica (coalición/local)' : pct(p.pr, 0)}</div></div>
+  <h3>Voto reciente</h3><div class="kv"><div>Presidencial 2026 (2.ª v.)</div><div>${p.p26 == null ? 's/d' : (p.p26 >= .5 ? 'Cepeda ' + pct(p.p26) : 'De la Espriella ' + pct(1 - p.p26))}</div>
+  <div>% Cepeda 2026 / Petro 2022</div><div>${pct(p.p26, 0)} / ${pct(p.p22, 0)}</div><div>Senado 2026: ganó</div><div>${esc(p.s26 || 's/d')}</div>
+  <div>% Centro Democrático Senado</div><div>${pct(p.cd26)}</div><div>Participación Senado 2026</div><div>${pct(p.pt26)}</div><div>Potencial electoral 2026</div><div>${fmt(p.pot26)}</div></div>
+  <h3>Concejo 2019</h3><div class="kv"><div>3 primeras (votos · curules)</div><div>${esc(p.con || 's/d')}</div><div>Respaldo del alcalde</div><div>${esc(p.rp || 's/d')}</div></div>
   <h3>Territorio</h3><div class="kv"><div>Población 2026</div><div>${fmt(p.pob)}</div><div>% rural</div><div>${pct(p.rur)}</div><div>IPM 2018</div><div>${p.ipm == null ? 's/d' : fmt(p.ipm, 1) + ' %'}</div>
   <div>NBI 2018</div><div>${p.nbi == null ? 's/d' : fmt(p.nbi, 1) + ' %'}</div><div>Grupo MDM 2020</div><div>${esc(p.mdm || 's/d')}</div><div>Censo electoral 2019</div><div>${fmt(p.ce)}</div><div>Participación 2019</div><div>${pct(p.pa)}</div></div>
   <div id="puesum"></div><div id="puedet"></div><div id="secsum"></div><div id="secdet"></div>

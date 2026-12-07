@@ -10,7 +10,13 @@ COL = {'LIBERAL': '#C0392B', 'CONSERVADOR': '#2471A3', 'LA_U': '#F39C12', 'CAMBI
        'CJL': '#4DB6AC', 'SALVACION_NACIONAL': '#283593', 'LIGA': '#AFB42B', 'MIRA': '#1565C0', 'PRE': '#6D4C41',
        'OPCION_CIUDADANA': '#558B2F', 'COMUNES': '#B71C1C', 'DEFENSORES_PATRIA': '#0D47A1', 'VERDE_OXIGENO': '#9CCC65', 'GSC': '#BDBDBD', 'OTRA_LOCAL': '#D5D8DC'}
 SIN = '#FFFFFF'
+NOMBRES = {'CENTRO_DEMOCRATICO': 'Centro Democrático', 'PACTO_HISTORICO': 'Pacto Histórico', 'POLO': 'Polo Democrático', 'COLOMBIA_HUMANA_UP': 'Colombia Humana-UP',
+           'SALVACION_NACIONAL': 'Salvación Nacional', 'VERDE_OXIGENO': 'Verde Oxígeno', 'DEMOCRATA': 'Demócrata', 'OPCION_CIUDADANA': 'Opción Ciudadana',
+           'FUERZA_DE_LA_PAZ': 'Fuerza de la Paz', 'EN_MARCHA': 'En Marcha', 'GENTE_EN_MOVIMIENTO': 'Gente en Movimiento', 'DEFENSORES_PATRIA': 'Defensores de la Patria',
+           'COLOMBIA_RENACIENTE': 'Colombia Renaciente', 'NUEVO_LIBERALISMO': 'Nuevo Liberalismo', 'ALIANZA_VERDE': 'Alianza Verde', 'CAMBIO_RADICAL': 'Cambio Radical',
+           'LIGA': 'Liga de Gobernantes', 'COMUNES': 'Comunes', 'FUERZA_CIUDADANA': 'Fuerza Ciudadana'}
 def lab(k):
+    if k in NOMBRES: return NOMBRES[k]
     return {'OTRA_LOCAL': 'Organización local', 'COALICION': 'Coalición', 'LA_U': 'La U', 'GSC': 'GSC'}.get(k, k if k in ('MAIS', 'AICO', 'ASI', 'ADA', 'CJL', 'MIRA', 'PRE') else k.replace('_', ' ').title())
 
 SW = {'Territorio swing': '#E67E22', 'Territorio disputado': '#C0392B', 'Territorio competitivo': '#F1C40F', 'Territorio de alta incertidumbre': '#8E44AD',

@@ -108,7 +108,7 @@ class Drawing:
         return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                 '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + ''.join(self.rels) + '</Relationships>')
 
-TOP, MW, AX, AW = 52, 470, 500, 470
+TOP, MW, AX, AW = 78, 470, 500, 470
 def tf(bb, ox, oy, width):
     sc = width / (bb[2] - bb[0])
     return (lambda x, y: (ox + (x - bb[0]) * sc, oy + (bb[3] - y) * sc)), (bb[3] - bb[1]) * sc

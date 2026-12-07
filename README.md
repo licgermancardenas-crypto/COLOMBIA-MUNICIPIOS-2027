@@ -9,7 +9,9 @@ Fecha de corte de los datos: **15-11-2026**.
 ## Entregables (`entregables/`)
 | Archivo | Contenido |
 |---|---|
-| `BASE_MAESTRA_ATLAS_COLOMBIA_2027.xlsx` | 37 hojas: catálogos, FICHA por municipio, resultados, indicadores, simulador, modelo base, calidad, dashboard y 5 mapas interactivos |
+| `BASE_MAESTRA_ATLAS_COLOMBIA_2027.xlsx` | **Ejecutivo**, 15 hojas con navegación: INICIO, DASHBOARD, FICHA, EN JUEGO 2027, MUNICIPIOS, DEPARTAMENTOS, FUERZAS, ACTORES 2027, SIMULADOR, 5 mapas y LEEME |
+| `BASE_DATOS_ATLAS_COLOMBIA_2027.xlsx` | **Técnico**, 29 tablas completas: alcaldía, gobernación, concejo y asamblea 2003-2019, presidenciales 2018-2026, puestos 2026, indicadores, pronóstico, calidad y fuentes |
+| `RESULTADOS_CONCEJOS_2003_2019.csv` · `RESULTADOS_PRESIDENCIALES_2018_2026.csv` · `PUESTOS_VOTACION_2026.csv` | Tablas nuevas en CSV |
 | `DATA_DICTIONARY_ATLAS_COLOMBIA.xlsx` | Diccionario de columnas, fórmulas y función de cada hoja |
 | `DATA_VALIDATION_REPORT.xlsx` | Controles de calidad, resumen y log del ETL |
 | `DATABASE_SCHEMA.sql` | Esquema PostgreSQL + PostGIS por capas (raw/staging/clean/analytics/predictive/presentation). No se probó contra un servidor. |
@@ -22,13 +24,27 @@ Fecha de corte de los datos: **15-11-2026**.
 
 ## Cómo regenerar
 ```bash
-bash etl/00_download.sh              # fuentes -> raw/
+bash etl/00_download.sh              # fuentes base -> raw/
 python etl/parse_wiki_2023.py raw    # Wikipedia 2023 -> raw/*_wiki.csv
-python etl/01_build_data.py          # raw -> data/clean/*.csv (tablas normalizadas)
-python etl/02_build_excel.py         # clean -> entregables/
-python etl/03_maps_xml.py            # dibuja los mapas interactivos (no necesita Excel)
+python etl/05_download_sectores.py   # sectores censales DANE 2018
+python etl/06_download_puestos.py    # puestos de votación 2026
+python etl/07_download_2026.py       # presidenciales 2018-2026 y Senado/Cámara 2026 por municipio
+python etl/01_build_data.py          # base: territorio, alcaldía, gobernación, indicadores, modelo
+python etl/10_build_corporaciones.py # concejos y asambleas 2003-2019
+python etl/08_build_nacional.py      # voto nacional por municipio
+python etl/09_puestos_perfil.py      # perfil sociodemográfico de cada puesto
+python etl/02a_build_tecnico.py      # Excel técnico + diccionario, validación y CSV
+python etl/02b_build_ejecutivo.py    # Excel ejecutivo
+python etl/03_maps_xml.py            # dibuja los 5 mapas del Excel ejecutivo
+python etl/04_build_webmap.py        # datos del mapa web
 ```
-Requiere Python 3.12+ con pandas, geopandas, openpyxl y matplotlib. Los pasos se corren uno tras otro, porque la máquina tiene poca RAM.
+Requiere Python 3.12+ con pandas, geopandas, openpyxl, xlsxwriter y matplotlib. Los pasos se corren uno tras otro, porque la máquina tiene poca RAM.
+
+## Lectura política (novedades del Excel ejecutivo)
+- **EN JUEGO 2027:** ranking de municipios por **Índice de disputa (0-100)**. Se compone así: 50 % margen 2019 estrecho, 30 % cuán partido estuvo el municipio en la presidencial 2026 y 20 % cambio de fuerza 2019→2023. Cada municipio trae una lectura política automática.
+- **FUERZAS:** peso de cada partido en alcaldías 2023, gobernaciones, concejos y asambleas 2019 (votos y curules) y Senado 2026. El concejo es la mejor medida de su fuerza propia.
+- **Respaldo partidario:** para cada alcalde, los partidos de su coalición (Wikipedia). Si ese dato no existe, figura la primera fuerza del concejo 2019.
+- **Monitoreo semanal:** una tarea en la nube revisa la prensa los lunes a las 8:00 (hora de Buenos Aires) y abre un pull request con novedades en `etl/manual/prospectos_2027.csv`, `noticias_2027.csv` y `fuentes.csv`. Después de aprobarlo, hay que regenerar los Excel con `02a`, `02b` y `03`.
 
 ## MAPA INTERACTIVO (web)
 `entregables/MAPA_INTERACTIVO/ATLAS_MAPA_COLOMBIA_2027.html` se abre con doble clic en el navegador. Los archivos de la carpeta viajan juntos.

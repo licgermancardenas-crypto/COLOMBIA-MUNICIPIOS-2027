@@ -112,7 +112,8 @@ def read_cedae(path, usecols=None):
 
 code_name = {}
 for y in [2003, 2007, 2011, 2015, 2019]:
-    f = os.path.join(RAW, f'{y}_concejo.csv')
+  for corp in ('concejo', 'asamblea'):
+    f = os.path.join(RAW, f'{y}_{corp}.csv')
     if not os.path.exists(f): continue
     c = read_cedae(f, ['codigo_partido', 'codigo_lista', 'primer_apellido', 'nombres'])
     c = c[(c.codigo_lista == 0) & c.primer_apellido.isna() & c.codigo_partido.notna() & c.nombres.notna()]  # fila de voto por la lista = nombre del partido

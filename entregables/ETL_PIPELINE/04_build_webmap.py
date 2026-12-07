@@ -15,6 +15,13 @@ rd = lambda n: pd.read_csv(os.path.join(CLEAN, n + '.csv'), dtype={'codigo_divip
 mun, dep, B, GOB, IND, RA, FC, PROS, ALC = (rd(n) for n in ('dim_municipios', 'dim_departamentos', 'fact_bastiones_alcaldia', 'gobernadores_2024_2027',
                                                              'fact_indicadores_alcaldia', 'fact_resultados_alcaldia', 'fact_pronosticos', 'prospectos_2027', 'alcaldes_2024_2027'))
 M = enrich(mun, B)
+ENR = pd.read_csv(os.path.join(CLEAN, 'municipios_enriquecido.csv'), dtype={'codigo_divipola': str}).set_index('codigo_divipola')
+def b26(v):
+    if pd.isna(v): return None
+    return 'Cepeda 60 %+' if v >= .6 else 'Cepeda 50-60 %' if v >= .5 else 'De la Espriella 50-60 %' if v > .4 else 'De la Espriella 60 %+'
+def bdis(v):
+    if pd.isna(v): return None
+    return 'Muy alta (75+)' if v >= 75 else 'Alta (60-75)' if v >= 60 else 'Media (45-60)' if v >= 45 else 'Baja (<45)'
 def clean(v):
     if v is None: return None
     if isinstance(v, (float, np.floating)): return None if math.isnan(v) else round(float(v), 4)
@@ -45,7 +52,11 @@ for r in g.itertuples():
              f19=clean(r.fuerza_2019), m19=clean(r.margen_2019_pts), sw=r.swing, ba=clean(r.clasificacion_bastion), fd=clean(r.fuerza_dominante),
              pr=clean(fc.get(c)), pob=clean(r.pob_tot_2026), rur=clean(r.pct_rural_2026), ipm=clean(r.ipm_2018), nbi=clean(r.nbi_2018), mdm=clean(r.mdm_grupo_2020),
              ce=clean(r.censo_electoral_2019), pa=clean(r.participacion_alc_2019), iq=clean(r.ipm_q),
-             h=hist.get(c, []), c19=r19.get(c, []), act=pr_mun.get(c, []))
+             h=hist.get(c, []), c19=r19.get(c, []), act=pr_mun.get(c, []),
+             p26=clean(ENR.pres26_2v_izq.get(c)), b26=b26(ENR.pres26_2v_izq.get(c)), p22=clean(ENR.pres22_2v_izq.get(c)), s26=clean(ENR.senado26_ganador.get(c)),
+             cd26=clean(ENR.cd_senado26_pct.get(c)), pt26=clean(ENR.participacion_senado26.get(c)), pot26=clean(ENR.potencial_2026.get(c)),
+             con=clean(ENR.concejo19_top3.get(c)), dis=clean(ENR.indice_disputa.get(c)), bd=bdis(ENR.indice_disputa.get(c)),
+             rp=clean(ENR.respaldo_partidario.get(c)), lec=clean(ENR.lectura.get(c)))
     feats.append(dict(type='Feature', properties=p, geometry=json.loads(gpd.GeoSeries([r.geometry]).to_json())['features'][0]['geometry']))
 for f_ in feats:   # redondear coordenadas
     def rr(x): return [rr(y) for y in x] if isinstance(x[0], list) else [round(x[0], 4), round(x[1], 4)]
@@ -75,6 +86,10 @@ THEMES = {
     'sw': dict(t='Competitividad / swing', colors=SW, labels={k: k for k in SW}),
     'ba': dict(t='Bastiones 2007-2023', colors=BA, labels={k: k for k in BA}),
     'iq': dict(t='Pobreza multidimensional (IPM 2018, quintiles)', colors=IPMC, labels={k: k for k in IPMC}),
+    'b26': dict(t='Presidencial 2026 (2.ª vuelta)', colors={'Cepeda 60 %+': '#6A1B9A', 'Cepeda 50-60 %': '#BA68C8', 'De la Espriella 50-60 %': '#64B5F6', 'De la Espriella 60 %+': '#0D47A1'},
+                labels={k: k for k in ('Cepeda 60 %+', 'Cepeda 50-60 %', 'De la Espriella 50-60 %', 'De la Espriella 60 %+')}),
+    'bd': dict(t='Índice de disputa 2027', colors={'Muy alta (75+)': '#B71C1C', 'Alta (60-75)': '#EF6C00', 'Media (45-60)': '#FFD54F', 'Baja (<45)': '#C8E6C9'},
+               labels={k: k for k in ('Muy alta (75+)', 'Alta (60-75)', 'Media (45-60)', 'Baja (<45)')}),
 }
 js('temas.js', 'ATLAS_TEMAS', dict(themes=THEMES, corte=FECHA_CORTE, regiones=REGIONES))
 
@@ -166,13 +181,17 @@ votantes = pu.votos_validos.fillna(0) + pu.votos_nulos.fillna(0) + pu.votos_no_m
 pu['part'] = (votantes / pu.potencial.replace(0, np.nan)).round(4)
 pu['ls'] = pu.Partido_Ganador.map(lista); pu['lc'] = pu.Partido_Ganador_cam.map(lista)
 pu['com'] = pu.comuna_localidad.fillna('').astype(str).str.replace(r'^\d+', '', regex=True).str.strip()
+PF = pd.read_csv(os.path.join(CLEAN, 'fact_puestos_2026.csv'), dtype={'puesto_id': str}).drop_duplicates('puesto_id').set_index('puesto_id')
 cnt_p = {}
 os.makedirs(os.path.join(DATA, 'puestos'), exist_ok=True)
 for d_, part in pu.groupby(pu.codigoMunicipioCompleto.str[:2]):
     fs = [dict(type='Feature', geometry=dict(type='Point', coordinates=[round(r.geometry.x, 5), round(r.geometry.y, 5)]),
                properties=dict(id=r.codigoPuesto, m=r.codigoMunicipioCompleto, n=r.nombrePuesto, esp=int('PUESTO CENSO' in norm(r.nombrePuesto)), dir=r.direccionPuesto, com=r.com, cat=r.categoria,
                                pot=clean(r.potencial), h=clean(r.hombres), mu=clean(r.mujeres), part=clean(r.part), vv=clean(r.votos_validos),
-                               ls=r.ls, lsv=clean(r.Votos_Ganador), lc=r.lc, lcv=clean(r.Votos_Ganador_cam), vvc=clean(r.votos_validos_cam)))
+                               ls=r.ls, lsv=clean(r.Votos_Ganador), lc=r.lc, lcv=clean(r.Votos_Ganador_cam), vvc=clean(r.votos_validos_cam),
+                               est=clean(PF.sector_estrato_predominante.get(r.codigoPuesto)), jov=clean(PF.sector_pct_jovenes_15_29.get(r.codigoPuesto)),
+                               may=clean(PF.sector_pct_mayores_60.get(r.codigoPuesto)), sup=clean(PF.sector_pct_educ_superior.get(r.codigoPuesto)),
+                               acu=clean(PF.sector_pct_sin_acueducto.get(r.codigoPuesto)), inet=clean(PF.sector_pct_internet.get(r.codigoPuesto))))
           for r in part.itertuples()]
     with open(os.path.join(DATA, 'puestos', f'p_{d_}.js'), 'w', encoding='utf-8') as fh:
         fh.write(f'window.ATLAS_PUE=window.ATLAS_PUE||{{}};window.ATLAS_PUE["{d_}"]=' + json.dumps(dict(type='FeatureCollection', features=fs), ensure_ascii=False, separators=(',', ':')) + ';')
