@@ -372,15 +372,8 @@ PR['clave'] = PR.codigo_territorio.astype(str) + '|' + (PR.groupby('codigo_terri
 _, last, C = table(ws, PR, 'tPROSPECTOS', widths={'descripcion_fuente': 60, 'cargo_o_trayectoria': 40})
 dv_list(ws, f'{C["estado"]}5:{C["estado"]}{last + 200}', 'estado_candidatura')
 ws = WS['NOTICIAS']; header(ws, 'NOTICIAS · Monitoreo político', 'Diferenciar información confirmada, declaraciones, prensa y rumores (columna estado_verificacion).', 12)
-NEWS = pd.DataFrame([
-    ('2026-10-28', '', '', 'Registraduría', '', '', 'Registraduría fija el calendario electoral 2027 (Res. 12338): elecciones el 31-oct-2027', 'Inscripción de candidatos 30-jun a 31-jul-2027; censo definitivo 30-sep-2027.', 'Decisiones del CNE', 'F-REG-CAL2027', 'Confirmada (fuente oficial)'),
-    ('2026-08-05', '', '', '', '', '', '21 organizaciones con personería jurídica tras el nuevo Congreso', 'Defensores de la Patria, el último en obtenerla; Pacto Histórico, la mayor bancada.', 'Avales', 'F-NEWS-PART', 'Información periodística'),
-    ('2026-09-24', '11001', '11', 'Claudia López', 'Pacto Histórico', '', 'Pacto Histórico perfila a Claudia López (Bogotá), Francia Márquez (Cali) y Gustavo Bolívar (Cundinamarca)', 'Versiones sobre la baraja del Pacto para 2027.', 'Candidaturas', 'F-NEWS-01', 'Información periodística'),
-    ('2026-09-25', '11001', '11', 'Camilo Romero', '', '', 'Camilo Romero se sumaría a la contienda por la Alcaldía de Bogotá', 'También Carlos Carrillo, Ovidio Claros; nombres para Cali, Valle, Cundinamarca y Medellín.', 'Candidaturas', 'F-NEWS-03', 'Información periodística'),
-    ('2026-10', '', '', '', '', '', 'Exalcaldes y exgobernadores que buscarían repetir en 2027', 'Peñalosa, López, Pumarejo, Gaviria y exgobernadores de 12 departamentos.', 'Candidaturas', 'F-NEWS-02', 'Información periodística'),
-    ('2026-10', '05001', '05', 'Manuel Villa', 'Creemos', '', 'Manuel Villa renuncia y se suma a los precandidatos para 2027', 'Titular enlazado en El Colombiano; leer la nota completa.', 'Candidaturas', 'F-NEWS-04', 'Por verificar'),
-], columns=['fecha', 'codigo_divipola', 'departamento_id', 'persona_relacionada', 'partido', 'coalicion', 'titulo', 'resumen', 'categoria', 'fuente_id', 'estado_verificacion'])
-NEWS.insert(0, 'noticia_id', [hid('NOT', t) for t in NEWS.titulo]); NEWS['url'] = NEWS.fuente_id.map(FUE.set_index('fuente_id').url)
+NEWS = pd.read_csv(os.path.join(ROOT, 'etl', 'manual', 'noticias_2027.csv'), dtype=str).fillna('')
+NEWS.insert(0, 'noticia_id', [hid('NOT', t) for t in NEWS.titulo]); NEWS['url'] = NEWS.url.where(NEWS.url != '', NEWS.fuente_id.map(FUE.set_index('fuente_id').url))
 _, last, C = table(ws, NEWS, 'tNOTICIAS', widths={'titulo': 60, 'resumen': 60, 'url': 40})
 dv_list(ws, f'{C["categoria"]}5:{C["categoria"]}{last + 500}', 'categoria_noticia'); dv_list(ws, f'{C["estado_verificacion"]}5:{C["estado_verificacion"]}{last + 500}', 'estado_verificacion')
 ws = WS['FUENTES']; header(ws, 'FUENTES · Catálogo', 'Cada registro de la base lleva un fuente_id de esta tabla.', 10)
